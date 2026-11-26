@@ -2,25 +2,37 @@ name: Supabase Free-Tier Keep-Alive Ping
 
 on:
   schedule:
-    # Runs at 04:00 UTC (09:30 AM IST) every 3 days to prevent 7-day free-tier inactivity pause
-    - cron: '0 4 */3 * *'
+    # Runs twice daily (04:00 UTC and 16:00 UTC) and performs a real database write/upsert
+    # so Postgres WAL activity advances and prevents Supabase's 7-day inactivity pause.
+    - cron: '0 4,16 * * *'
   workflow_dispatch:
 
 jobs:
   ping-supabase:
-    name: Ping Alpha Omega Ekklesia Supabase DB (ap-south-1)
+    name: Keep Alpha Omega Ekklesia Supabase DB Active (ap-south-1)
     runs-on: ubuntu-latest
     steps:
-      - name: Query aoe_fellowship_groups to keep PostgreSQL active
+      - name: Upsert & Query aoe_fellowship_groups to advance Postgres WAL
         env:
           SUPABASE_URL: https://mrvadoykahqrlnqdvmmf.supabase.co
           SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ydmFkb3lrYWhxcmxucWR2bW1mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MTMyODQsImV4cCI6MjExMDM4OTI4NH0.0OE7lsBjTbXAcST75sFH9UBwsWVbfNwTUI5u27NNznM
         run: |
+          # 1. Perform an upsert write on AOE-GRP-01 so Postgres WAL LSN advances
+          WRITE_STATUS=$(curl -s -o /tmp/supabase_write.json -w "%{http_code}" \
+            -X POST "${SUPABASE_URL}/rest/v1/aoe_fellowship_groups?on_conflict=group_id" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            -H "Prefer: resolution=merge-duplicates,return=minimal" \
+            -d '{"group_id":"AOE-GRP-01","group_number":1,"name":"Sunday School","schedule":"Sundays · 09:45 AM IST","venue":"Children Ministry Hall","admin_name":"Lorraine Fernandez","admin_member_id":"AOE-FAM-2026-002-S1"}')
+          echo "Supabase WAL Write HTTP Status: ${WRITE_STATUS}"
+
+          # 2. Verify read query
           HTTP_STATUS=$(curl -s -o /tmp/supabase_ping.json -w "%{http_code}" \
             "${SUPABASE_URL}/rest/v1/aoe_fellowship_groups?select=group_id,name&limit=1" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
-          echo "Supabase Keep-Alive HTTP Status: ${HTTP_STATUS}"
+          echo "Supabase Read HTTP Status: ${HTTP_STATUS}"
           cat /tmp/supabase_ping.json
           if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
             echo "Keep-alive ping returned non-2xx status: ${HTTP_STATUS}"
