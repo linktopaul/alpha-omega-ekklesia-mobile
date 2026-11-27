@@ -7,7 +7,8 @@ Official white-label Flutter application for **Alpha Omega Ekklesia** (Chennai, 
 | Property | Value |
 | :--- | :--- |
 | **Church Name** | **Alpha Omega Ekklesia** |
-| **Location** | Chennai, Tamil Nadu, India |
+| **Venue / Address** | **Church Growth Centre**, Krishna Nagar 1st St, T V K Nagar, Gandhi Nagar, Perambur, Chennai, Tamil Nadu 600082 |
+| **Google Maps** | [https://share.google/ZXwpnxvDflK9ngHRN](https://share.google/ZXwpnxvDflK9ngHRN) |
 | **Tradition** | Anglo-Indian Church Tradition |
 | **Clergy / Pastors** | Pastor Larry Joshua Augustus & Pastor Soma Augustus |
 | **Giving Method** | Direct UPI Intent & VPA (`larryjoshuaa@oksbi`) |

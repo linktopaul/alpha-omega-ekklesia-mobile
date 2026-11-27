@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'aoe_community_feed_screen.dart';
 
 class AoePrayerScreen extends StatefulWidget {
   const AoePrayerScreen({super.key});
@@ -238,6 +239,67 @@ class _AoePrayerScreenState extends State<AoePrayerScreen> {
                             prayer['pastoralNote'] as String,
                             style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
                           ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.event_available,
+                            size: 14,
+                            color: Color(0xFF15803D),
+                          ),
+                          backgroundColor: const Color(0xFFF0FDF4),
+                          side: const BorderSide(color: Color(0xFF86EFAC)),
+                          label: const Text(
+                            'Map to Pastor\'s Calendar',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF166534),
+                            ),
+                          ),
+                          onPressed: () {
+                            ScaffoldMessenger.of(context)
+                              ..hideCurrentSnackBar()
+                              ..showSnackBar(
+                                SnackBar(
+                                  backgroundColor: navy,
+                                  content: Text(
+                                    'Mapped "${prayer['title']}" to Pastor Larry\'s Intercessory Calendar (06:30 AM & 06:30 PM IST)!',
+                                  ),
+                                ),
+                              );
+                          },
+                        ),
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.volunteer_activism_outlined,
+                            size: 14,
+                            color: navy,
+                          ),
+                          backgroundColor: const Color(0xFFF1F5F9),
+                          label: const Text(
+                            'Share Testimony',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: navy,
+                            ),
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const AoeCommunityFeedScreen(
+                                  initialFilter: CommunityPostType.testimony,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),

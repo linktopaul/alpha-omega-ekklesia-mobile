@@ -171,6 +171,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('19 Wishes'), findsOneWidget);
+    expect(find.text('Mapped to Calendar'), findsWidgets);
+
+    // Pop back to Home and open Testimonies, Activity Pics & Short Reels
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    final communityCard = find.text('Testimonies, Activity Pics & Short Reels');
+    await tester.ensureVisible(communityCard);
+    await tester.tap(communityCard);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Testimonies, Activities & Reels'), findsOneWidget);
+    expect(find.textContaining('60-Second Pastoral Reel'), findsOneWidget);
 
     // Pop back to Home and open AI Beta Feedback (Voice + Screenshot -> LLM -> Owner Review -> GitHub Issues)
     await tester.pageBack();
@@ -194,7 +207,7 @@ void main() {
     await tester.tap(approveGithubBtn);
     await tester.pumpAndSettle();
 
-    expect(find.text('APPROVED · GITHUB ISSUE #2'), findsOneWidget);
+    expect(find.text('APPROVED · GITHUB ISSUE #3'), findsOneWidget);
   });
 
   test('AlphaOmegaEkklesiaConfig verifies proper theme tokens and UPI vpa', () {

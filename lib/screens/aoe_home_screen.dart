@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../config/church_config.dart';
 import 'aoe_beta_feedback_screen.dart';
 import 'aoe_celebrations_screen.dart';
+import 'aoe_community_feed_screen.dart';
 
 class AoeHomeScreen extends StatelessWidget {
   final VoidCallback onNavigateToGiving;
@@ -293,7 +294,7 @@ class AoeHomeScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 2),
                           Text(
-                            'Today: Aaron (Birthday) · Fernandez (22nd Anniv) · Winfred (Baptism)',
+                            'Today: Aaron (Birthday) · Fernandez (22nd Anniv) · Mapped to Pastor\'s Calendar',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -315,10 +316,92 @@ class AoeHomeScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Text(
-                        'Wish All',
+                        'Wish & Sync',
                         style: TextStyle(
                           color: Color(0xFFFEF08A),
                           fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            // Interactive Testimonies, Activity Pages (Pics + Short Write-Up) & Short Reels Hub
+            InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AoeCommunityFeedScreen(),
+                  ),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0F9FF),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0xFFBAE6FD)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0284C7).withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.smart_display_outlined,
+                        color: Color(0xFF0284C7),
+                        size: 21,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Testimonies, Activity Pics & Short Reels',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                              color: navy,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Praise reports · Activity galleries & write-ups · 60s Pastoral & Choir reels',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF0369A1),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE11D48),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Watch & Post',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

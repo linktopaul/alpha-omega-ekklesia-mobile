@@ -150,5 +150,14 @@ void main() {
     await tester.tap(find.textContaining('2. Review Queue'));
     await tester.pumpAndSettle();
     await _captureScreen(tester, repaintKey, '12_aoe_beta_owner_github_review.png');
+
+    // 13. Interactive Testimonies, Activity Pages (Pics + Short Write-Up) & Short Reels
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final communityBtn = find.text('Testimonies, Activity Pics & Short Reels');
+    await tester.ensureVisible(communityBtn);
+    await tester.tap(communityBtn);
+    await tester.pumpAndSettle();
+    await _captureScreen(tester, repaintKey, '13_aoe_testimonies_activities_reels.png');
   });
 }

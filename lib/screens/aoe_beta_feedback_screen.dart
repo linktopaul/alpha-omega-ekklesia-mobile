@@ -136,7 +136,7 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
   ];
 
   String? _playingReviewItemId;
-  int _nextGithubIssueNumber = 2;
+  int _nextGithubIssueNumber = 3;
 
   late List<BetaFeedbackItem> _reviewQueue;
 
@@ -146,6 +146,34 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
     _activeTab = widget.initialTabIndex;
     AoeSupabaseService.instance.loadConfiguration();
     _reviewQueue = [
+      const BetaFeedbackItem(
+        id: 'AOE-BETA-004',
+        submitterName: 'Pastor Larry Joshua Augustus',
+        submitterRole: 'SUPER BOSS · Senior Pastor',
+        familyId: 'AOE-FAM-2026-001-H1',
+        moduleName: 'Calendar Sync + Testimonies, Activities & Short Reels',
+        targetFile: 'lib/screens/aoe_community_feed_screen.dart',
+        voiceFileName: 'voice_note_pastor_larry_reels_calendar_00_28.m4a',
+        voiceDuration: '00:28',
+        voiceTranscript:
+            '"For me I want it to be more interactive and I can already envision the Birthday, Anniversary, Prayer Request page is ready and we can map that to my Calendar too.. Gets a few Testimonies, Activity Pages with pics and short write up, some short reels can be uploaded, etc.."',
+        screenshotFileName: 'screenshot_13_testimonies_activities_reels.png',
+        screenshotVisualAnalysis:
+            'Vision LLM: Added Pastoral Calendar Sync (.ics/Google Calendar) to Celebrations & Prayer Wall, plus interactive Testimonies, Activity Pics + Short Write-Up & 60s Short Reels hub.',
+        issueTitle:
+            'feat(community-calendar): Map Birthdays/Anniversaries/Prayers to Pastor Calendar & add Testimonies, Activity Pics & Short Reels',
+        issueCategory: 'enhancement',
+        priority: 'P0',
+        acceptanceCriteria: [
+          'Map Birthdays, Anniversaries, Baptisms, and Prayer Requests to Pastor Larry\'s Calendar (Google & Apple .ics sync).',
+          'Add interactive Testimonies, Activity Pages (with photo gallery + short write-up), and Short Reels upload/playback.',
+        ],
+        submittedAt: 'Just now',
+        status: BetaFeedbackStatus.approvedGitHub,
+        githubIssueNumber: 2,
+        githubIssueUrl:
+            'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/2',
+      ),
       const BetaFeedbackItem(
         id: 'AOE-BETA-001',
         submitterName: 'Aaron Fernandez',

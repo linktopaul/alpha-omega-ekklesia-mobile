@@ -79,6 +79,135 @@ class _AoeCelebrationsScreenState extends State<AoeCelebrationsScreen> {
   static const Color _gold = Color(0xFFBA9A45);
 
   CelebrationCategory? _selectedCategory; // null = All
+  final Set<String> _calendarMappedIds = {'c1', 'c2'};
+
+  void _mapEventToPastoralCalendar(CelebrationEventRecord record) {
+    setState(() {
+      _calendarMappedIds.add(record.id);
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: _navy,
+          content: Text(
+            'Mapped "${record.celebrantName} (${record.category.label})" to Pastor Larry\'s Calendar (08:30 AM IST Alert + Google/Apple .ics)!',
+          ),
+        ),
+      );
+  }
+
+  void _openPastoralCalendarSyncModal() {
+    setState(() {
+      for (final e in _events) {
+        _calendarMappedIds.add(e.id);
+      }
+    });
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.calendar_month, color: _navy),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Pastor Larry\'s Unified Ministry Calendar Sync',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.bold,
+                        color: _navy,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const Text(
+                'All Birthdays, Wedding Anniversaries, Water Baptisms & Prayer Follow-Ups mapped to Google Calendar & iPhone Apple Calendar (.ics):',
+                style: TextStyle(fontSize: 12, color: Color(0xFF475569)),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                ),
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '✓ 08:30 AM IST — Aaron Fernandez (19th Birthday Call & Prayer)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF166534),
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '✓ 09:00 AM IST — Desmond & Lorraine Fernandez (22nd Wedding Anniversary Blessing)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF166534),
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '✓ 10:00 AM IST — Winfred D\'Cruz (5-Year Water Baptism Reminder)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF166534),
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      '✓ 06:30 PM IST — Prayer Wall Follow-Up: Sister Mary (Healing Intercession)',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF166534),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: _navy),
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  icon: const Icon(Icons.event_available, size: 18),
+                  label: const Text(
+                    'All 5 Milestones + Prayer Requests Synced to Calendar',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   final List<CelebrationEventRecord> _events = [
     const CelebrationEventRecord(
@@ -442,6 +571,11 @@ class _AoeCelebrationsScreenState extends State<AoeCelebrationsScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Sync to Pastor\'s Calendar',
+            onPressed: _openPastoralCalendarSyncModal,
+            icon: const Icon(Icons.calendar_month_outlined, color: _navy),
+          ),
           IconButton(
             tooltip: 'Add Reminder',
             onPressed: _openAddReminderModal,
@@ -867,6 +1001,38 @@ class _AoeCelebrationsScreenState extends State<AoeCelebrationsScreen> {
                           backgroundColor: const Color(0xFFF1F5F9),
                           side: const BorderSide(color: Color(0xFFCBD5E1)),
                           onPressed: () => _openCustomWishDialog(record),
+                        ),
+                        ActionChip(
+                          avatar: Icon(
+                            _calendarMappedIds.contains(record.id)
+                                ? Icons.event_available
+                                : Icons.calendar_today_outlined,
+                            size: 14,
+                            color: _calendarMappedIds.contains(record.id)
+                                ? const Color(0xFF15803D)
+                                : _navy,
+                          ),
+                          label: Text(
+                            _calendarMappedIds.contains(record.id)
+                                ? 'Mapped to Calendar'
+                                : 'Map to Calendar',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: _calendarMappedIds.contains(record.id)
+                                  ? const Color(0xFF166534)
+                                  : _navy,
+                            ),
+                          ),
+                          backgroundColor: _calendarMappedIds.contains(record.id)
+                              ? const Color(0xFFF0FDF4)
+                              : Colors.white,
+                          side: BorderSide(
+                            color: _calendarMappedIds.contains(record.id)
+                                ? const Color(0xFF86EFAC)
+                                : const Color(0xFFCBD5E1),
+                          ),
+                          onPressed: () => _mapEventToPastoralCalendar(record),
                         ),
                       ],
                     ),

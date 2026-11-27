@@ -28,8 +28,9 @@ abstract final class AlphaOmegaEkklesiaConfig {
   static final profile = ChurchProfileConfig(
     churchId: 'alpha-omega-ekklesia',
     churchName: 'Alpha Omega Ekklesia',
-    subtitle: 'Chennai, India · Pastors Larry & Soma Augustus',
-    address: 'Chennai, Tamil Nadu, India',
+    subtitle: 'Perambur, Chennai · Pastors Larry & Soma Augustus',
+    address:
+        'Church Growth Centre, Krishna Nagar 1st St, T V K Nagar, Gandhi Nagar, Perambur, Chennai, Tamil Nadu 600082',
     theme: theme,
     terminology: const ChurchTerminology(
       serviceName: 'Sunday Worship Service',
