@@ -97,6 +97,117 @@ class _AoeCelebrationsScreenState extends State<AoeCelebrationsScreen> {
       );
   }
 
+  void _openShareWhatsAppBlessingCard(CelebrationEventRecord record) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              Icon(record.category.icon, color: record.category.color, size: 18),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Share WhatsApp Blessing Card (Issue #1)',
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.bold,
+                    color: _navy,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF18284A), Color(0xFF283E6B)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'ALPHA OMEGA EKKLESIA · ${record.category.label.toUpperCase()} BLESSING',
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFFEF08A),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  record.celebrantName,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                Text(
+                  '${record.milestoneTitle} (${record.familyId})',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: Color(0xFF93C5FD),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  record.scriptureNote,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontStyle: FontStyle.italic,
+                    color: Color(0xFFE2E8F0),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'With Prayers & Blessings — Pastors Larry Joshua & Soma Augustus',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF6EE7B7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Close'),
+            ),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF15803D),
+              ),
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    SnackBar(
+                      backgroundColor: const Color(0xFF15803D),
+                      content: Text(
+                        'Shared "${record.celebrantName}" Blessing Card for WhatsApp!',
+                      ),
+                    ),
+                  );
+              },
+              icon: const Icon(Icons.share, size: 15),
+              label: const Text('Share to WhatsApp'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   void _openPastoralCalendarSyncModal() {
     setState(() {
       for (final e in _events) {
@@ -1033,6 +1144,25 @@ class _AoeCelebrationsScreenState extends State<AoeCelebrationsScreen> {
                                 : const Color(0xFFCBD5E1),
                           ),
                           onPressed: () => _mapEventToPastoralCalendar(record),
+                        ),
+                        ActionChip(
+                          avatar: const Icon(
+                            Icons.share_outlined,
+                            size: 14,
+                            color: Color(0xFF15803D),
+                          ),
+                          label: const Text(
+                            'Share WhatsApp Card',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF166534),
+                            ),
+                          ),
+                          backgroundColor: const Color(0xFFF0FDF4),
+                          side: const BorderSide(color: Color(0xFFBBF7D0)),
+                          onPressed: () =>
+                              _openShareWhatsAppBlessingCard(record),
                         ),
                       ],
                     ),

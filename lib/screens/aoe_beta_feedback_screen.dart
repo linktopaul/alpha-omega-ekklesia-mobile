@@ -136,7 +136,7 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
   ];
 
   String? _playingReviewItemId;
-  int _nextGithubIssueNumber = 3;
+  int _nextGithubIssueNumber = 5;
 
   late List<BetaFeedbackItem> _reviewQueue;
 
@@ -147,32 +147,28 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
     AoeSupabaseService.instance.loadConfiguration();
     _reviewQueue = [
       const BetaFeedbackItem(
-        id: 'AOE-BETA-004',
-        submitterName: 'Pastor Larry Joshua Augustus',
-        submitterRole: 'SUPER BOSS · Senior Pastor',
-        familyId: 'AOE-FAM-2026-001-H1',
-        moduleName: 'Calendar Sync + Testimonies, Activities & Short Reels',
-        targetFile: 'lib/screens/aoe_community_feed_screen.dart',
-        voiceFileName: 'voice_note_pastor_larry_reels_calendar_00_28.m4a',
-        voiceDuration: '00:28',
+        id: 'AOE-BETA-005',
+        submitterName: "Melissa D'Cruz",
+        submitterRole: 'GROUP ADMIN · Youth Fellowship (AOE-GRP-07)',
+        familyId: 'AOE-FAM-2026-003-C1',
+        moduleName: 'Hymns & Sunday Worship Setlists',
+        targetFile: 'lib/screens/aoe_worship_screen.dart',
+        voiceFileName: 'voice_note_melissa_chord_transpose_00_17.m4a',
+        voiceDuration: '00:17',
         voiceTranscript:
-            '"For me I want it to be more interactive and I can already envision the Birthday, Anniversary, Prayer Request page is ready and we can map that to my Calendar too.. Gets a few Testimonies, Activity Pages with pics and short write up, some short reels can be uploaded, etc.."',
-        screenshotFileName: 'screenshot_13_testimonies_activities_reels.png',
+            '"In the Worship Setlist screen, can our Youth & Choir guitarists transpose the song key (+1 / -1 semitone) during Saturday rehearsal?"',
+        screenshotFileName: 'screenshot_04_worship_setlist_key.png',
         screenshotVisualAnalysis:
-            'Vision LLM: Added Pastoral Calendar Sync (.ics/Google Calendar) to Celebrations & Prayer Wall, plus interactive Testimonies, Activity Pics + Short Write-Up & 60s Short Reels hub.',
+            'Vision LLM: Identified AoeWorshipScreen song card. Key badge has space for +/- semitone transpose controls.',
         issueTitle:
-            'feat(community-calendar): Map Birthdays/Anniversaries/Prayers to Pastor Calendar & add Testimonies, Activity Pics & Short Reels',
+            'feat(worship): Add +/- chord key transpose toggle on Sunday Worship Setlists',
         issueCategory: 'enhancement',
-        priority: 'P0',
+        priority: 'P2',
         acceptanceCriteria: [
-          'Map Birthdays, Anniversaries, Baptisms, and Prayer Requests to Pastor Larry\'s Calendar (Google & Apple .ics sync).',
-          'Add interactive Testimonies, Activity Pages (with photo gallery + short write-up), and Short Reels upload/playback.',
+          'Allow Choir & Youth musicians to toggle chord key transposition on hymn/worship cards.',
         ],
-        submittedAt: 'Just now',
-        status: BetaFeedbackStatus.approvedGitHub,
-        githubIssueNumber: 2,
-        githubIssueUrl:
-            'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/2',
+        submittedAt: '5 mins ago',
+        status: BetaFeedbackStatus.pendingReview,
       ),
       const BetaFeedbackItem(
         id: 'AOE-BETA-001',
@@ -198,7 +194,10 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
           'Tapping the pinned bar scrolls to or opens the shared ministry link.',
         ],
         submittedAt: '10 mins ago',
-        status: BetaFeedbackStatus.pendingReview,
+        status: BetaFeedbackStatus.approvedGitHub,
+        githubIssueNumber: 3,
+        githubIssueUrl:
+            'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/3',
       ),
       const BetaFeedbackItem(
         id: 'AOE-BETA-002',
@@ -206,7 +205,7 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
         submitterRole: 'SUPER BOSS · Senior Pastor',
         familyId: 'AOE-FAM-2026-001-H1',
         moduleName: 'Direct UPI Giving (larryjoshuaa@oksbi)',
-        targetFile: 'lib/screens/giving_screen.dart',
+        targetFile: 'lib/screens/aoe_giving_screen.dart',
         voiceFileName: 'voice_note_pastor_larry_upi_00_19.m4a',
         voiceDuration: '00:19',
         voiceTranscript:
@@ -223,7 +222,38 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
           'Provide 1-tap Share / Save Receipt option for the donor family.',
         ],
         submittedAt: '28 mins ago',
-        status: BetaFeedbackStatus.pendingReview,
+        status: BetaFeedbackStatus.approvedGitHub,
+        githubIssueNumber: 4,
+        githubIssueUrl:
+            'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/4',
+      ),
+      const BetaFeedbackItem(
+        id: 'AOE-BETA-004',
+        submitterName: 'Pastor Larry Joshua Augustus',
+        submitterRole: 'SUPER BOSS · Senior Pastor',
+        familyId: 'AOE-FAM-2026-001-H1',
+        moduleName: 'Calendar Sync + Testimonies, Activities & Short Reels',
+        targetFile: 'lib/screens/aoe_community_feed_screen.dart',
+        voiceFileName: 'voice_note_pastor_larry_reels_calendar_00_28.m4a',
+        voiceDuration: '00:28',
+        voiceTranscript:
+            '"For me I want it to be more interactive and I can already envision the Birthday, Anniversary, Prayer Request page is ready and we can map that to my Calendar too.. Gets a few Testimonies, Activity Pages with pics and short write up, some short reels can be uploaded, etc.."',
+        screenshotFileName: 'screenshot_13_testimonies_activities_reels.png',
+        screenshotVisualAnalysis:
+            'Vision LLM: Added Pastoral Calendar Sync (.ics/Google Calendar) to Celebrations & Prayer Wall, plus interactive Testimonies, Activity Pics + Short Write-Up & 60s Short Reels hub.',
+        issueTitle:
+            'feat(community-calendar): Map Birthdays/Anniversaries/Prayers to Pastor Calendar & add Testimonies, Activity Pics & Short Reels',
+        issueCategory: 'enhancement',
+        priority: 'P0',
+        acceptanceCriteria: [
+          'Map Birthdays, Anniversaries, Baptisms, and Prayer Requests to Pastor Larry\'s Calendar (Google & Apple .ics sync).',
+          'Add interactive Testimonies, Activity Pages (with photo gallery + short write-up), and Short Reels upload/playback.',
+        ],
+        submittedAt: '35 mins ago',
+        status: BetaFeedbackStatus.approvedGitHub,
+        githubIssueNumber: 2,
+        githubIssueUrl:
+            'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/2',
       ),
       const BetaFeedbackItem(
         id: 'AOE-BETA-003',

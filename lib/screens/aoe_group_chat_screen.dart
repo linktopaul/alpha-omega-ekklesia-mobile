@@ -99,6 +99,33 @@ class _AoeGroupChatScreenState extends State<AoeGroupChatScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _showEmojiPicker = false;
   String _postingAsRole = 'MEMBER'; // 'MEMBER', 'GROUP_ADMIN', 'SUPER_BOSS'
+  String? _pinnedMessageId = 'm2';
+
+  GroupChatMessage? get _pinnedMessage {
+    if (_pinnedMessageId == null) return null;
+    for (final m in _messages) {
+      if (m.id == _pinnedMessageId) return m;
+    }
+    return null;
+  }
+
+  void _pinMessage(GroupChatMessage msg) {
+    setState(() {
+      _pinnedMessageId = _pinnedMessageId == msg.id ? null : msg.id;
+    });
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: _navy,
+          content: Text(
+            _pinnedMessageId == msg.id
+                ? 'Pinned "${msg.senderName}" announcement to the top of ${widget.groupName} chat!'
+                : 'Unpinned top announcement.',
+          ),
+        ),
+      );
+  }
 
   static const List<QuickEmojiSticker> _quickStickers = [
     QuickEmojiSticker(
@@ -541,6 +568,74 @@ class _AoeGroupChatScreenState extends State<AoeGroupChatScreen> {
             ),
           ),
 
+          // Sticky Gold-Bordered Pinned Announcement Banner (GitHub Issue #3 · AOE-BETA-001)
+          if (_pinnedMessage != null)
+            InkWell(
+              onTap: () {
+                if (_pinnedMessage!.sharedLink != null) {
+                  _openSharedUrl(_pinnedMessage!.sharedLink!);
+                }
+              },
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFFBEB),
+                  border: Border(
+                    bottom: BorderSide(color: _gold.withValues(alpha: 0.65), width: 1.2),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.push_pin,
+                      size: 16,
+                      color: Color(0xFF92400E),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'PINNED ANNOUNCEMENT · ${_pinnedMessage!.senderName.toUpperCase()}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF92400E),
+                            ),
+                          ),
+                          Text(
+                            _pinnedMessage!.sharedLink != null
+                                ? '${_pinnedMessage!.sharedLink!.title} (${_pinnedMessage!.sharedLink!.domain})'
+                                : _pinnedMessage!.text,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: _navy,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_pinnedMessage!.sharedLink != null)
+                      const Icon(
+                        Icons.open_in_new,
+                        size: 14,
+                        color: Color(0xFF0284C7),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
           // Chat Messages List
           Expanded(
             child: ListView.builder(
@@ -919,6 +1014,53 @@ class _AoeGroupChatScreenState extends State<AoeGroupChatScreen> {
                           ),
                         ),
                       ),
+                      if (isSuperBoss ||
+                          isGroupAdmin ||
+                          _postingAsRole != 'MEMBER')
+                        InkWell(
+                          onTap: () => _pinMessage(msg),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _pinnedMessageId == msg.id
+                                  ? const Color(0xFFFEF3C7)
+                                  : Colors.white.withValues(alpha: 0.7),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: _pinnedMessageId == msg.id
+                                    ? _gold
+                                    : const Color(0xFFCBD5E1),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.push_pin,
+                                  size: 11,
+                                  color: _pinnedMessageId == msg.id
+                                      ? const Color(0xFF92400E)
+                                      : _navy,
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  _pinnedMessageId == msg.id ? 'Pinned' : 'Pin',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: _pinnedMessageId == msg.id
+                                        ? const Color(0xFF92400E)
+                                        : _navy,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
