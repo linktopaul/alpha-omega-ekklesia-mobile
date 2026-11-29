@@ -191,17 +191,39 @@ class AoeSupabaseService {
     }
   }
 
-  /// Updates an existing row's status in `public.aoe_beta_feedback_queue` when the Owner approves or declines it.
+  /// Upserts or updates a row's status in `public.aoe_beta_feedback_queue` when the Owner approves or declines it.
   Future<bool> updateFeedbackStatus({
     required String id,
     required String status,
     int? githubIssueNumber,
     String? githubIssueUrl,
+    Map<String, dynamic>? fullRowPayload,
   }) async {
     if (!isCloudConfigured) {
       return false;
     }
     try {
+      if (fullRowPayload != null) {
+        final upsertResponse = await http.post(
+          Uri.parse('$postgrestTableEndpoint?on_conflict=id'),
+          headers: {
+            'apikey': _supabaseAnonKey,
+            'Authorization': 'Bearer $_supabaseAnonKey',
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=minimal',
+          },
+          body: jsonEncode({
+            ...fullRowPayload,
+            'status': status,
+            if (githubIssueNumber != null)
+              'github_issue_number': githubIssueNumber,
+            if (githubIssueUrl != null) 'github_issue_url': githubIssueUrl,
+            'reviewed_at': DateTime.now().toUtc().toIso8601String(),
+          }),
+        );
+        return upsertResponse.statusCode >= 200 &&
+            upsertResponse.statusCode < 300;
+      }
       final response = await http.patch(
         Uri.parse('$postgrestTableEndpoint?id=eq.$id'),
         headers: {

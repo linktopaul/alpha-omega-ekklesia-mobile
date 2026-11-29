@@ -207,7 +207,7 @@ void main() {
     await tester.tap(approveGithubBtn);
     await tester.pumpAndSettle();
 
-    expect(find.text('APPROVED · GITHUB ISSUE #5'), findsOneWidget);
+    expect(find.text('APPROVED · GITHUB ISSUE #6'), findsOneWidget);
   });
 
   test('AlphaOmegaEkklesiaConfig verifies proper theme tokens and UPI vpa', () {

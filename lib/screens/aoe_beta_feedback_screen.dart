@@ -136,7 +136,7 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
   ];
 
   String? _playingReviewItemId;
-  int _nextGithubIssueNumber = 5;
+  int _nextGithubIssueNumber = 6;
 
   late List<BetaFeedbackItem> _reviewQueue;
 
@@ -146,6 +146,30 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
     _activeTab = widget.initialTabIndex;
     AoeSupabaseService.instance.loadConfiguration();
     _reviewQueue = [
+      const BetaFeedbackItem(
+        id: 'AOE-BETA-006',
+        submitterName: 'Collin Rozario',
+        submitterRole: 'GROUP ADMIN · Couple\'s Fellowship (AOE-GRP-04)',
+        familyId: 'AOE-FAM-2026-004-H1',
+        moduleName: 'Members & Family ID (AOE-FAM-2026-XXX)',
+        targetFile: 'lib/screens/aoe_membership_screen.dart',
+        voiceFileName: 'voice_note_collin_family_directory_00_16.m4a',
+        voiceDuration: '00:16',
+        voiceTranscript:
+            '"In the Verified Church Family Directory, can we add a search box to quickly filter families by surname or Family ID AOE-FAM-2026-XXX?"',
+        screenshotFileName: 'screenshot_05_member_family_id_card.png',
+        screenshotVisualAnalysis:
+            'Vision LLM: Identified AoeMembershipScreen directory list. Top header can include an instant search filter.',
+        issueTitle:
+            'feat(members): Add search & filter by Family ID or surname in Verified Church Family Directory',
+        issueCategory: 'enhancement',
+        priority: 'P2',
+        acceptanceCriteria: [
+          'Allow searching verified families by Family ID (AOE-FAM-2026-XXX) or household member name.',
+        ],
+        submittedAt: 'Just now',
+        status: BetaFeedbackStatus.pendingReview,
+      ),
       const BetaFeedbackItem(
         id: 'AOE-BETA-005',
         submitterName: "Melissa D'Cruz",
@@ -168,7 +192,10 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
           'Allow Choir & Youth musicians to toggle chord key transposition on hymn/worship cards.',
         ],
         submittedAt: '5 mins ago',
-        status: BetaFeedbackStatus.pendingReview,
+        status: BetaFeedbackStatus.approvedGitHub,
+        githubIssueNumber: 5,
+        githubIssueUrl:
+            'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/5',
       ),
       const BetaFeedbackItem(
         id: 'AOE-BETA-001',
@@ -461,6 +488,27 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
       status: 'APPROVED_GITHUB',
       githubIssueNumber: issueNum,
       githubIssueUrl: issueUrl,
+      fullRowPayload: {
+        'id': item.id,
+        'submitter_name': item.submitterName,
+        'submitter_role': item.submitterRole,
+        'family_id': item.familyId,
+        'module_name': item.moduleName,
+        'target_file': item.targetFile,
+        'voice_file_name': item.voiceFileName,
+        'voice_storage_url':
+            '${supa.storageVoiceEndpoint}/${item.voiceFileName}',
+        'voice_duration': item.voiceDuration,
+        'voice_transcript': item.voiceTranscript,
+        'screenshot_file_name': item.screenshotFileName,
+        'screenshot_storage_url':
+            '${supa.storageScreenshotEndpoint}/${item.screenshotFileName}',
+        'screenshot_visual_analysis': item.screenshotVisualAnalysis,
+        'issue_title': item.issueTitle,
+        'issue_category': item.issueCategory,
+        'priority': item.priority,
+        'acceptance_criteria': item.acceptanceCriteria,
+      },
     );
     supa.createGitHubIssueOnApproval(
       feedbackId: item.id,
