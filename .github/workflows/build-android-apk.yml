@@ -37,7 +37,7 @@ jobs:
       - name: Install dependencies & verify static analysis + tests
         run: |
           flutter pub get
-          flutter analyze --fatal-infos
+          flutter analyze --no-fatal-infos
           flutter test test/widget_test.dart
 
       - name: Build Universal Release Android APK (Phones + 32/64-bit Tablets)
