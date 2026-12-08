@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:church_digital_platform_mobile/church_core.dart';
+import 'core/church_core.dart';
 import 'config/church_config.dart';
 import 'screens/aoe_auth_screen.dart';
 import 'screens/aoe_home_screen.dart';

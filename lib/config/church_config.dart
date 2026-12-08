@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:church_digital_platform_mobile/church_core.dart';
+import '../core/church_core.dart';
 
 /// Configuration definition for Alpha Omega Ekklesia (Chennai, India).
 abstract final class AlphaOmegaEkklesiaConfig {

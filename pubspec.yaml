@@ -10,8 +10,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  church_digital_platform_mobile:
-    path: ../Church-Digital-Platform/mobile
   cupertino_icons: ^1.0.8
   crypto: ^3.0.6
   http: ^1.6.0
