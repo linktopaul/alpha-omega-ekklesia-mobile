@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/aoe_auth_service.dart';
 
 class HouseholdMemberItem {
   final String fullName;
@@ -427,6 +428,9 @@ class _AoeMembershipScreenState extends State<AoeMembershipScreen> {
   @override
   Widget build(BuildContext context) {
     final pendingCount = _pendingFamilies.length;
+    final auth = AoeAuthService.instance;
+    final canApproveFamilies = auth.canApproveFamilies;
+    final showPastorView = canApproveFamilies && _isPastorAdminView;
 
     return Scaffold(
       appBar: AppBar(
@@ -464,97 +468,127 @@ class _AoeMembershipScreenState extends State<AoeMembershipScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Mode Switcher: Member View vs Pastor Admin View (Larry & Soma)
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _isPastorAdminView = false),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: !_isPastorAdminView ? _navy : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.badge_outlined,
-                              size: 16,
-                              color: !_isPastorAdminView
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Member View (ID Card)',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: !_isPastorAdminView
-                                      ? Colors.white
-                                      : const Color(0xFF475569),
+            // Mode Switcher: Shown ONLY to Pastors (SUPER_BOSS) & APP_OWNER
+            if (canApproveFamilies)
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2E8F0),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _isPastorAdminView = false),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: !showPastorView ? _navy : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.badge_outlined,
+                                size: 16,
+                                color: !showPastorView
+                                    ? Colors.white
+                                    : const Color(0xFF475569),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Member View (ID Card)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: !showPastorView
+                                        ? Colors.white
+                                        : const Color(0xFF475569),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _isPastorAdminView = true),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _isPastorAdminView ? _navy : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.admin_panel_settings_outlined,
-                              size: 16,
-                              color: _isPastorAdminView
-                                  ? const Color(0xFFFEF08A)
-                                  : const Color(0xFF475569),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Pastoral Admin ($pendingCount)',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.bold,
-                                  color: _isPastorAdminView
-                                      ? Colors.white
-                                      : const Color(0xFF475569),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _isPastorAdminView = true),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: showPastorView ? _navy : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.admin_panel_settings_outlined,
+                                size: 16,
+                                color: showPastorView
+                                    ? const Color(0xFFFEF08A)
+                                    : const Color(0xFF475569),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Pastoral Admin ($pendingCount)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: showPastorView
+                                        ? Colors.white
+                                        : const Color(0xFF475569),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.verified_user_outlined,
+                      size: 16,
+                      color: Color(0xFF15803D),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Member View (${auth.currentUser?.displayRoleBadge ?? "MEMBER"}) · Pastoral Approval Desk is restricted to Pastors Larry & Soma.',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF166534),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 16),
 
-            if (!_isPastorAdminView)
+            if (!showPastorView)
               _buildMemberView()
             else
               _buildPastorAdminView(),

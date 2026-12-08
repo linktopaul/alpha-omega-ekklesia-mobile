@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/aoe_auth_service.dart';
 import '../services/aoe_supabase_service.dart';
 
 enum BetaFeedbackStatus {
@@ -794,6 +795,8 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
   @override
   Widget build(BuildContext context) {
     final supa = AoeSupabaseService.instance;
+    final canReviewQueue = AoeAuthService.instance.canAccessOwnerBetaQueue;
+    final effectiveTab = canReviewQueue ? _activeTab : 0;
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
@@ -909,54 +912,56 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: InkWell(
-                    onTap: () => setState(() => _activeTab = 1),
-                    borderRadius: BorderRadius.circular(10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        color: _activeTab == 1
-                            ? _navy
-                            : const Color(0xFFF1F5F9),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.fact_check_outlined,
-                            size: 16,
-                            color: _activeTab == 1
-                                ? const Color(0xFFFEF08A)
-                                : const Color(0xFF475569),
-                          ),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              '2. Review Queue ($_pendingCount)',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                color: _activeTab == 1
-                                    ? Colors.white
-                                    : const Color(0xFF475569),
+                if (canReviewQueue) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => _activeTab = 1),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: effectiveTab == 1
+                              ? _navy
+                              : const Color(0xFFF1F5F9),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.fact_check_outlined,
+                              size: 16,
+                              color: effectiveTab == 1
+                                  ? const Color(0xFFFEF08A)
+                                  : const Color(0xFF475569),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                '2. Review Queue ($_pendingCount)',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: effectiveTab == 1
+                                      ? Colors.white
+                                      : const Color(0xFF475569),
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
           const Divider(height: 1, color: Color(0xFFE2E8F0)),
           Expanded(
-            child: _activeTab == 0
+            child: effectiveTab == 0
                 ? _buildTesterCaptureView()
                 : _buildOwnerReviewQueueView(),
           ),

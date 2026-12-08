@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:church_digital_platform_mobile/church_core.dart';
 import 'config/church_config.dart';
+import 'screens/aoe_auth_screen.dart';
 import 'screens/aoe_home_screen.dart';
 import 'screens/aoe_giving_screen.dart';
 import 'screens/aoe_prayer_screen.dart';
 import 'screens/aoe_worship_screen.dart';
 import 'screens/aoe_membership_screen.dart';
 import 'screens/aoe_fellowship_groups_screen.dart';
+import 'services/aoe_auth_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  AoeAuthService.instance.initialize();
   runApp(const AlphaOmegaEkklesiaApp());
 }
 
@@ -22,7 +25,19 @@ class AlphaOmegaEkklesiaApp extends StatelessWidget {
       title: AlphaOmegaEkklesiaConfig.profile.churchName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.fromConfig(AlphaOmegaEkklesiaConfig.theme),
-      home: const AoeMainNavigation(),
+      home: ListenableBuilder(
+        listenable: AoeAuthService.instance,
+        builder: (context, _) {
+          final auth = AoeAuthService.instance;
+          if (!auth.isAuthenticated || auth.isBiometricLocked) {
+            return const AoeAuthScreen();
+          }
+          if (auth.currentUser?.isPendingApproval == true) {
+            return const AoePendingApprovalScreen();
+          }
+          return const AoeMainNavigation();
+        },
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/aoe_auth_service.dart';
 import 'aoe_group_chat_screen.dart';
 
 class GroupJoinRequest {
@@ -214,6 +215,21 @@ class _AoeFellowshipGroupsScreenState extends State<AoeFellowshipGroupsScreen> {
         currentUserStatus: 'NOT_JOINED',
         pendingRequests: [],
       ),
+      const FellowshipGroupRecord(
+        groupId: 'AOE-GRP-08',
+        name: '8. Beta Testers',
+        schedule: 'Active Beta Testing · Daily Feedback',
+        description:
+            'Dedicated beta testing group with normal Member access. Pastors Larry & Soma can approve Beta Testers as Group Admins to test admin approval flows.',
+        icon: Icons.science_outlined,
+        accentColor: Color(0xFF0F766E),
+        groupAdminName: 'Paul (App Owner) · Pastors Assign Admins',
+        groupAdminMemberId: 'AOE-OWNER-001',
+        activeMemberCount: 6,
+        currentUserStatus: 'JOINED',
+        approvedByNote: 'Beta Testing Group · Normal User Access',
+        pendingRequests: [],
+      ),
     ];
   }
 
@@ -376,11 +392,14 @@ class _AoeFellowshipGroupsScreenState extends State<AoeFellowshipGroupsScreen> {
   @override
   Widget build(BuildContext context) {
     final pendingTotal = _totalPendingRequests;
+    final auth = AoeAuthService.instance;
+    final canOpenApprovalDesk = auth.canApproveGroupRequests;
+    final showApprovalDesk = canOpenApprovalDesk && _isApprovalDeskView;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Fellowship Groups (7)',
+          'Fellowship Groups (7 + Beta)',
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 18,
@@ -393,101 +412,130 @@ class _AoeFellowshipGroupsScreenState extends State<AoeFellowshipGroupsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Mode Switcher: All 7 Groups vs Admin / Super Boss Approval Desk
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _isApprovalDeskView = false),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: !_isApprovalDeskView
-                              ? _navy
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.diversity_3_outlined,
-                              size: 16,
-                              color: !_isApprovalDeskView
-                                  ? Colors.white
-                                  : const Color(0xFF475569),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'All 7 Groups',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: !_isApprovalDeskView
-                                      ? Colors.white
-                                      : const Color(0xFF475569),
+            // Mode Switcher: Group Approvals tab ONLY visible to Group Admins, Super Boss Pastors & App Owner
+            if (canOpenApprovalDesk)
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2E8F0),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () =>
+                            setState(() => _isApprovalDeskView = false),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color:
+                                !showApprovalDesk ? _navy : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.diversity_3_outlined,
+                                size: 16,
+                                color: !showApprovalDesk
+                                    ? Colors.white
+                                    : const Color(0xFF475569),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'All Groups (8)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: !showApprovalDesk
+                                        ? Colors.white
+                                        : const Color(0xFF475569),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => setState(() => _isApprovalDeskView = true),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          color: _isApprovalDeskView
-                              ? _navy
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.verified_user_outlined,
-                              size: 16,
-                              color: _isApprovalDeskView
-                                  ? const Color(0xFFFEF08A)
-                                  : const Color(0xFF475569),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                'Group Approvals ($pendingTotal)',
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: _isApprovalDeskView
-                                      ? Colors.white
-                                      : const Color(0xFF475569),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _isApprovalDeskView = true),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color:
+                                showApprovalDesk ? _navy : Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.verified_user_outlined,
+                                size: 16,
+                                color: showApprovalDesk
+                                    ? const Color(0xFFFEF08A)
+                                    : const Color(0xFF475569),
+                              ),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  'Group Approvals ($pendingTotal)',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: showApprovalDesk
+                                        ? Colors.white
+                                        : const Color(0xFF475569),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.science_outlined,
+                      size: 16,
+                      color: Color(0xFF0F766E),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Normal User Access (${auth.currentUser?.displayRoleBadge ?? "MEMBER"}) · Once Pastor Larry or Pastor Soma approves you as Group Admin, the Group Approvals Desk unlocks here automatically.',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF166534),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 16),
 
-            if (!_isApprovalDeskView)
+            if (!showApprovalDesk)
               _buildGroupsDirectoryView()
             else
               _buildApprovalDeskView(),
@@ -863,15 +911,171 @@ class _AoeFellowshipGroupsScreenState extends State<AoeFellowshipGroupsScreen> {
   }
 
   Widget _buildApprovalDeskView() {
+    final auth = AoeAuthService.instance;
     final groupsWithPending = _groups
         .asMap()
         .entries
         .where((e) => e.value.pendingRequests.isNotEmpty)
         .toList();
+    final betaTesters = auth.directoryProfiles
+        .where((u) => u.isBetaTester && !u.isSuperBoss)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Pastoral Promotion Desk: Approve Beta Testers as Group Admins (Super Bosses Only)
+        if (auth.isSuperBoss) ...[
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFF86EFAC), width: 1.2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.science_outlined,
+                      color: Color(0xFF0F766E),
+                      size: 20,
+                    ),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Beta Testers Group -> Approve as Group Admin',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                          color: _navy,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Beta testers start with normal Member access. Pastors Larry & Soma can promote any Beta Tester to Group Admin (AOE-GRP-08) with 1 tap to test admin approval flows:',
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF166534)),
+                ),
+                const SizedBox(height: 10),
+                ...betaTesters.map((tester) {
+                  final isAlreadyAdmin = tester.role == AoeUserRole.groupAdmin;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFBBF7D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tester.fullName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                  color: _navy,
+                                ),
+                              ),
+                              Text(
+                                '+91 ${tester.phone} · ${tester.displayRoleBadge}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Color(0xFF475569),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (!isAlreadyAdmin)
+                          FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: _navy,
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                            ),
+                            onPressed: () async {
+                              await auth.promoteBetaTesterToGroupAdmin(
+                                phone: tester.phone,
+                                groupId: 'AOE-GRP-08',
+                                pastorName: _selectedAuthority,
+                              );
+                              if (!mounted) return;
+                              setState(() {});
+                              ScaffoldMessenger.of(context)
+                                ..hideCurrentSnackBar()
+                                ..showSnackBar(
+                                  SnackBar(
+                                    backgroundColor: const Color(0xFF15803D),
+                                    content: Text(
+                                      'Approved ${tester.fullName} as Group Admin (Beta Testers · Synced to Supabase)!',
+                                    ),
+                                  ),
+                                );
+                            },
+                            icon: const Icon(
+                              Icons.verified_user,
+                              size: 14,
+                              color: Color(0xFFFEF08A),
+                            ),
+                            label: const Text(
+                              'Approve as Group Admin',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          )
+                        else
+                          OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF15803D),
+                              side: const BorderSide(color: Color(0xFF15803D)),
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                            ),
+                            onPressed: () async {
+                              await auth.demoteGroupAdminToMember(
+                                phone: tester.phone,
+                              );
+                              if (!mounted) return;
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.check_circle, size: 14),
+                            label: const Text(
+                              'Group Admin (Tap to Revoke)',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+
         // Approving Authority Selector: Super Bosses (Pastors) or Group Admin
         Container(
           padding: const EdgeInsets.all(16),

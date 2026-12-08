@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../config/church_config.dart';
+import '../services/aoe_auth_service.dart';
 import 'aoe_beta_feedback_screen.dart';
 import 'aoe_celebrations_screen.dart';
 import 'aoe_community_feed_screen.dart';
@@ -20,31 +21,33 @@ class AoeHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     const navy = Color(0xFF18284A);
     const gold = Color(0xFFBA9A45);
+    final auth = AoeAuthService.instance;
+    final user = auth.currentUser;
 
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 16,
+        titleSpacing: 14,
         title: Row(
           children: [
             Image.asset(
               'assets/branding/aeo_logo.png',
-              width: 38,
-              height: 38,
+              width: 34,
+              height: 34,
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const Icon(Icons.church, color: navy),
             ),
-            const SizedBox(width: 12),
-            Expanded(
+            const SizedBox(width: 10),
+            const Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: const [
+                children: [
                   Text(
                     'Alpha Omega Ekklesia',
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
+                      letterSpacing: 0.2,
                       color: navy,
                     ),
                     maxLines: 1,
@@ -53,7 +56,7 @@ class AoeHomeScreen extends StatelessWidget {
                   Text(
                     'Chennai, India · Anglo-Indian Church',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 10.5,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF64748B),
                     ),
@@ -67,13 +70,13 @@ class AoeHomeScreen extends StatelessWidget {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 6),
+            padding: const EdgeInsets.only(right: 4),
             child: TextButton.icon(
               style: TextButton.styleFrom(
                 backgroundColor: const Color(0xFFFBF4DC),
                 foregroundColor: const Color(0xFF92400E),
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                   side: BorderSide(color: gold.withValues(alpha: 0.45)),
@@ -86,21 +89,21 @@ class AoeHomeScreen extends StatelessWidget {
                   ),
                 );
               },
-              icon: const Icon(Icons.cake_outlined, size: 15),
+              icon: const Icon(Icons.cake_outlined, size: 14),
               label: const Text(
                 'Celebrations (3)',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 2),
             child: TextButton.icon(
               style: TextButton.styleFrom(
                 backgroundColor: const Color(0xFFEEF2FF),
                 foregroundColor: navy,
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                   side: const BorderSide(color: Color(0xFFC7D2FE)),
@@ -113,12 +116,93 @@ class AoeHomeScreen extends StatelessWidget {
                   ),
                 );
               },
-              icon: const Icon(Icons.mic_none_outlined, size: 15),
+              icon: const Icon(Icons.mic_none_outlined, size: 14),
               label: const Text(
                 'Beta AI',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
               ),
             ),
+          ),
+          PopupMenuButton<String>(
+            tooltip: 'Account & Phone Lock',
+            icon: const Icon(Icons.account_circle_outlined, color: navy, size: 22),
+            onSelected: (val) async {
+              if (val == 'lock') {
+                auth.lockAppForBiometric();
+              } else if (val == 'refresh') {
+                await auth.refreshCurrentUserStatus();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        backgroundColor: navy,
+                        content: Text(
+                          'Synced role from Supabase: ${auth.currentUser?.displayRoleBadge ?? "MEMBER"}',
+                        ),
+                      ),
+                    );
+                }
+              } else if (val == 'logout') {
+                await auth.signOut();
+              }
+            },
+            itemBuilder: (ctx) => [
+              PopupMenuItem<String>(
+                enabled: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user?.fullName ?? 'Church Member',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                        color: navy,
+                      ),
+                    ),
+                    Text(
+                      '${user?.displayRoleBadge ?? "MEMBER"} · +91 ${user?.phone ?? ""}',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF475569),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'refresh',
+                child: Row(
+                  children: [
+                    Icon(Icons.sync, size: 16, color: navy),
+                    SizedBox(width: 8),
+                    Text('Sync Role & Approvals'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem<String>(
+                value: 'lock',
+                child: Row(
+                  children: [
+                    Icon(Icons.fingerprint, size: 16, color: Color(0xFF15803D)),
+                    SizedBox(width: 8),
+                    Text('Lock (Phone / Biometric)'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem<String>(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, size: 16, color: Color(0xFFB91C1C)),
+                    SizedBox(width: 8),
+                    Text('Sign Out / Switch Account'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -127,6 +211,63 @@ class AoeHomeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Logged-in User Role & Identity Strip
+            if (user != null) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: user.isSuperBoss
+                      ? const Color(0xFFFFFBEB)
+                      : user.isGroupAdmin
+                          ? const Color(0xFFEFF6FF)
+                          : const Color(0xFFF0FDF4),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: user.isSuperBoss
+                        ? gold.withValues(alpha: 0.55)
+                        : user.isGroupAdmin
+                            ? const Color(0xFF93C5FD)
+                            : const Color(0xFF86EFAC),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      user.isSuperBoss
+                          ? Icons.verified_user
+                          : user.isGroupAdmin
+                              ? Icons.admin_panel_settings_outlined
+                              : Icons.person_outline,
+                      size: 16,
+                      color: navy,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Signed in: ${user.fullName} (${user.displayRoleBadge})',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          color: navy,
+                        ),
+                      ),
+                    ),
+                    if (user.familyId != null)
+                      Text(
+                        user.familyId!,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF475569),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             // Scripture & Welcome Hero Card
             Container(
               padding: const EdgeInsets.all(20),
@@ -479,9 +620,11 @@ class AoeHomeScreen extends StatelessWidget {
                         color: const Color(0xFF15803D),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Text(
-                        'Review (2)',
-                        style: TextStyle(
+                      child: Text(
+                        auth.canAccessOwnerBetaQueue
+                            ? 'Review Queue'
+                            : 'Send Voice',
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,

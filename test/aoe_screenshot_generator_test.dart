@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:alpha_omega_ekklesia_mobile/main.dart';
+import 'package:alpha_omega_ekklesia_mobile/services/aoe_auth_service.dart';
 
 const String outDir = r'C:\Users\linkt\.gemini\antigravity\brain\29b7c671-ad3c-454f-bb0a-b365177c66a2\demo_slides_aoe';
 
@@ -72,6 +73,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final repaintKey = GlobalKey();
+    AoeAuthService.instance.resetForTesting(signedInProfile: null);
 
     await tester.pumpWidget(
       RepaintBoundary(
@@ -79,6 +81,15 @@ void main() {
         child: const AlphaOmegaEkklesiaApp(),
       ),
     );
+    await tester.pumpAndSettle();
+
+    // 0. Secure Login Screen (Mobile + 6-Digit PIN & Biometric Unlock)
+    await _captureScreen(tester, repaintKey, '00_aoe_login_biometric.png');
+
+    // Sign in as Pastor Larry Joshua Augustus (SUPER_BOSS) to capture all screens
+    await tester.enterText(find.byKey(const Key('login_phone_field')), '9840011223');
+    await tester.enterText(find.byKey(const Key('login_pin_field')), '112233');
+    await tester.tap(find.byKey(const Key('login_submit_button')));
     await tester.pumpAndSettle();
 
     // 1. Home Feed
@@ -120,7 +131,7 @@ void main() {
     await _captureScreen(tester, repaintKey, '08_aoe_group_admin_approvals.png');
 
     // 9. WhatsApp-style Fellowship Group Chat (Emojis + Shared Links)
-    await tester.tap(find.text('All 7 Groups'));
+    await tester.tap(find.text('All Groups (8)'));
     await tester.pumpAndSettle();
     final openChatBtn = find.text('Open Group Chat (Emojis & Links)').first;
     await tester.ensureVisible(openChatBtn);
