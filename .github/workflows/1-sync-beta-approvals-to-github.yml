@@ -1,0 +1,28 @@
+name: 1. Sync Approved Beta AI Queue -> GitHub Issues
+
+on:
+  schedule:
+    # Polls Supabase every 5 minutes 24/7 even when laptop is turned off
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  actions: write
+  contents: read
+
+jobs:
+  sync-approved-feedback:
+    name: Create GitHub Issues for Approved Supabase Beta Items & Trigger Cloud Coder
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync Approved Supabase Items -> GitHub Issues -> Dispatch Antigravity Cloud Coder
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUPABASE_URL: https://mrvadoykahqrlnqdvmmf.supabase.co
+          SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ydmFkb3lrYWhxcmxucWR2bW1mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ4MTMyODQsImV4cCI6MjExMDM4OTI4NH0.0OE7lsBjTbXAcST75sFH9UBwsWVbfNwTUI5u27NNznM
+          REPO: ${{ github.repository }}
+        run: python3 .github/scripts/sync_supabase_to_github.py

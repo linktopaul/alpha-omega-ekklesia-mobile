@@ -1,4 +1,4 @@
-name: Build & Publish Android APK (Cloud CI)
+name: 4. Auto Release (Android APK + iPhone PWA) & WhatsApp Alert
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
     paths:
       - 'lib/**'
       - 'android/**'
+      - 'web/**'
       - 'assets/**'
       - 'pubspec.yaml'
       - '.github/workflows/build-android-apk.yml'
@@ -53,3 +54,75 @@ jobs:
           gh release upload v1.1.0-beta.1 \
             build/app/outputs/flutter-apk/alpha-omega-ekklesia-v1.1.0-beta.1.apk \
             --clobber
+
+  build-and-deploy-web-pwa:
+    name: Build & Deploy iPhone / Tablet Web PWA (GitHub Pages)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Build Flutter Web PWA
+        run: |
+          flutter pub get
+          flutter build web --release --base-href "/alpha-omega-ekklesia-mobile/"
+          touch build/web/.nojekyll
+          cp build/web/index.html build/web/404.html
+
+      - name: Deploy build/web to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
+          publish_branch: gh-pages
+          force_orphan: true
+
+  notify-whatsapp-release:
+    name: Send WhatsApp Release Confirmation (CallMeBot)
+    needs: [ build-android-apk, build-and-deploy-web-pwa ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Send WhatsApp Alert via CallMeBot Free Webhook
+        env:
+          CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          PHONE="${CALLMEBOT_PHONE}"
+
+          if [ -z "${CALLMEBOT_APIKEY}" ] || [ -z "${PHONE}" ]; then
+            echo "CALLMEBOT_PHONE or CALLMEBOT_APIKEY secret is not configured yet. Skipping WhatsApp push."
+            echo "Add CALLMEBOT_PHONE (e.g. 91XXXXXXXXXX) and CALLMEBOT_APIKEY in GitHub Repo Secrets to enable WhatsApp release alerts."
+            exit 0
+          fi
+
+          MESSAGE="Alpha Omega Ekklesia App — New Beta Release Live (${SHORT_SHA})!
+
+Update: ${COMMIT_MSG}
+
+iPhone / Tablet Web App:
+https://linktopaul.github.io/alpha-omega-ekklesia-mobile/
+
+Android APK Download:
+https://github.com/linktopaul/alpha-omega-ekklesia-mobile/releases/download/v1.1.0-beta.1/alpha-omega-ekklesia-v1.1.0-beta.1.apk
+
+Please download/refresh and share your feedback in Beta AI!"
+
+          ENCODED=$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))" "${MESSAGE}")
+          HTTP_STATUS=$(curl -s -o /tmp/wa_resp.txt -w "%{http_code}" \
+            "https://api.callmebot.com/whatsapp.php?phone=${PHONE}&text=${ENCODED}&apikey=${CALLMEBOT_APIKEY}")
+          echo "CallMeBot WhatsApp HTTP Status: ${HTTP_STATUS}"
+          cat /tmp/wa_resp.txt
+          if [ "${HTTP_STATUS}" -lt 200 ] || [ "${HTTP_STATUS}" -ge 300 ]; then
+            exit 1
+          fi

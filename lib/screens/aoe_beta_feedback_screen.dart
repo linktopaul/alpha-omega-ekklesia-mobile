@@ -466,29 +466,35 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
   }
 
   void _approveAndCreateGitHubIssue(BetaFeedbackItem item) {
-    final issueNum = _nextGithubIssueNumber++;
-    final issueUrl =
-        'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/$issueNum';
+    final supa = AoeSupabaseService.instance;
+    final hasLocalPat = supa.githubPat.isNotEmpty;
+    final localIssueNum = _nextGithubIssueNumber++;
+    final localIssueUrl = hasLocalPat
+        ? 'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/$localIssueNum'
+        : null;
 
     setState(() {
       _reviewQueue = _reviewQueue.map((entry) {
         if (entry.id == item.id) {
           return entry.copyWith(
             status: BetaFeedbackStatus.approvedGitHub,
-            githubIssueNumber: issueNum,
-            githubIssueUrl: issueUrl,
+            githubIssueNumber: localIssueNum,
+            githubIssueUrl: localIssueUrl ??
+                'https://github.com/linktopaul/alpha-omega-ekklesia-mobile/issues/$localIssueNum',
           );
         }
         return entry;
       }).toList();
     });
 
-    final supa = AoeSupabaseService.instance;
+    // When no PAT is stored on the mobile device, leave github_issue_number = null in Supabase
+    // so the Cloud GitHub Actions workflow (1-sync-beta-approvals-to-github.yml) creates the real
+    // GitHub Issue, triggers the Cloud Coding Agent, reviews, releases, and notifies WhatsApp!
     supa.updateFeedbackStatus(
       id: item.id,
       status: 'APPROVED_GITHUB',
-      githubIssueNumber: issueNum,
-      githubIssueUrl: issueUrl,
+      githubIssueNumber: hasLocalPat ? localIssueNum : null,
+      githubIssueUrl: localIssueUrl,
       fullRowPayload: {
         'id': item.id,
         'submitter_name': item.submitterName,
@@ -511,21 +517,23 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
         'acceptance_criteria': item.acceptanceCriteria,
       },
     );
-    supa.createGitHubIssueOnApproval(
-      feedbackId: item.id,
-      title: item.issueTitle,
-      submitterName: item.submitterName,
-      submitterRole: item.submitterRole,
-      targetFile: item.targetFile,
-      voiceStorageUrl: '${supa.storageVoiceEndpoint}/${item.voiceFileName}',
-      voiceDuration: item.voiceDuration,
-      voiceTranscript: item.voiceTranscript,
-      screenshotStorageUrl:
-          '${supa.storageScreenshotEndpoint}/${item.screenshotFileName}',
-      screenshotVisualAnalysis: item.screenshotVisualAnalysis,
-      acceptanceCriteria: item.acceptanceCriteria,
-      categoryLabel: item.issueCategory,
-    );
+    if (hasLocalPat) {
+      supa.createGitHubIssueOnApproval(
+        feedbackId: item.id,
+        title: item.issueTitle,
+        submitterName: item.submitterName,
+        submitterRole: item.submitterRole,
+        targetFile: item.targetFile,
+        voiceStorageUrl: '${supa.storageVoiceEndpoint}/${item.voiceFileName}',
+        voiceDuration: item.voiceDuration,
+        voiceTranscript: item.voiceTranscript,
+        screenshotStorageUrl:
+            '${supa.storageScreenshotEndpoint}/${item.screenshotFileName}',
+        screenshotVisualAnalysis: item.screenshotVisualAnalysis,
+        acceptanceCriteria: item.acceptanceCriteria,
+        categoryLabel: item.issueCategory,
+      );
+    }
 
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -533,7 +541,7 @@ class _AoeBetaFeedbackScreenState extends State<AoeBetaFeedbackScreen> {
         SnackBar(
           backgroundColor: const Color(0xFF15803D),
           content: Text(
-            'Approved ${item.id} -> Synced Supabase & Created GitHub Issue #$issueNum!',
+            'Approved ${item.id} -> Queued for Cloud GitHub Issue, Auto-Code, Release & WhatsApp Alert!',
           ),
         ),
       );

@@ -1,0 +1,62 @@
+name: 3. Automatic Code Review & Auto-Merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'Pull Request number to review and auto-merge'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  auto-code-review:
+    name: Automated Code Review, Flutter CI & Auto-Merge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine PR Number
+        id: pr
+        env:
+          INPUT_PR: ${{ github.event.inputs.pr_number }}
+          EVENT_PR: ${{ github.event.pull_request.number }}
+        run: |
+          PR_NUM="${INPUT_PR:-$EVENT_PR}"
+          echo "number=${PR_NUM}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout PR Branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch & Checkout PR Head
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUM: ${{ steps.pr.outputs.number }}
+        run: gh pr checkout "${PR_NUM}"
+
+      - name: Set up Flutter (Stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Run Static Analysis & Widget Tests
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test test/widget_test.dart
+
+      - name: Run Automated AI & Security Code Review + Auto-Merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: python3 .github/scripts/auto_code_review.py
