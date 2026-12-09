@@ -106,17 +106,7 @@ jobs:
             exit 0
           fi
 
-          MESSAGE="Alpha Omega Ekklesia App — New Beta Release Live (${SHORT_SHA})!
-
-Update: ${COMMIT_MSG}
-
-iPhone / Tablet Web App:
-https://linktopaul.github.io/alpha-omega-ekklesia-mobile/
-
-Android APK Download:
-https://github.com/linktopaul/alpha-omega-ekklesia-mobile/releases/download/v1.1.0-beta.1/alpha-omega-ekklesia-v1.1.0-beta.1.apk
-
-Please download/refresh and share your feedback in Beta AI!"
+          MESSAGE=$(printf "Alpha Omega Ekklesia App - New Beta Release Live (%s)!\n\nUpdate: %s\n\niPhone / Tablet Web App:\nhttps://linktopaul.github.io/alpha-omega-ekklesia-mobile/\n\nAndroid APK Download:\nhttps://github.com/linktopaul/alpha-omega-ekklesia-mobile/releases/download/v1.1.0-beta.1/alpha-omega-ekklesia-v1.1.0-beta.1.apk\n\nPlease download/refresh and share your feedback in Beta AI!" "${SHORT_SHA}" "${COMMIT_MSG}")
 
           ENCODED=$(python3 -c "import urllib.parse, sys; print(urllib.parse.quote(sys.argv[1]))" "${MESSAGE}")
           HTTP_STATUS=$(curl -s -o /tmp/wa_resp.txt -w "%{http_code}" \
